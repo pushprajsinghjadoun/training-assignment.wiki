@@ -189,6 +189,35 @@ Unlike C/C++, we can get the length of the array using the length member. In C/C
 
 In Java, array is an object of a dynamically generated class. Java array inherits the Object class, and implements the Serializable as well as Cloneable interfaces. We can store primitive values or objects in an array in Java. Like C/C++, we can also create single dimentional or multidimentional arrays in Java.
 
+* Syntax to Declare an Array in Java
+
+```
+    dataType[] arr; (or)  
+    dataType []arr; (or)  
+    dataType arr[];  
+```
+Instantiation of an Array in Java
+
+```
+    arrayRefVar=new datatype[size];  
+```
+
+```
+    //Java Program to illustrate how to declare, instantiate, initialize  
+    //and traverse the Java array.  
+    class Testarray{  
+    public static void main(String args[]){  
+    int a[]=new int[5];//declaration and instantiation  
+    a[0]=10;//initialization  
+    a[1]=20;  
+    a[2]=70;  
+    a[3]=40;  
+    a[4]=50;  
+    //traversing array  
+    for(int i=0;i<a.length;i++)//length is the property of array  
+    System.out.println(a[i]);  
+    }}  
+```
 
 ### Advantages
 
