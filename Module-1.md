@@ -165,7 +165,41 @@ git log
 `
 
 * Screenshot
+
 ![image](https://user-images.githubusercontent.com/58342922/219012073-31fd0c51-4e0d-4bac-b897-d6b44b37a6c8.png)
+
+* To show the commit history in a short form
+
+```
+git log --oneline
+```
+
+![image](https://user-images.githubusercontent.com/58342922/219022817-b3eeff28-a9fb-4945-8e63-fc11bffd0771.png)
+
+
+
+
+* To view the commit history for a specific branch
+
+```
+git log <branch-name>
+
+```
+
+* To view the commit history for a specific file
+
+```
+git log <file-name>
+
+```
+
+* To view the commit history for a specific date range
+
+```
+git log --since=<start-date> --until=<end-date>
+
+```
+
 
 # Reset and Revert
 
@@ -199,8 +233,6 @@ now press ECS key and write :wq and press enter
 ![image](https://user-images.githubusercontent.com/58342922/219022800-ae14b99b-0d57-415f-928e-b29e3a683b68.png)
 
 <br>
-
-![image](https://user-images.githubusercontent.com/58342922/219022817-b3eeff28-a9fb-4945-8e63-fc11bffd0771.png)
 
 
 
@@ -283,7 +315,35 @@ Remote repositories are versions of your project that are hosted on the Internet
 
 * This command authorizes you to create, view, and delete connections to other repositories present in the system
 
-* Some crucial commands are as follows: `git remote` `git remote -v` `git remote add <name_file> <url>` `git remote rename <old-name> <new-name>`
+* Listing remote repositories
+
+```
+git remote
+```
+* Adding a remote repository
+
+```
+git remote add <name> <url>
+```
+
+* Renaming a remote repository
+
+```
+* git remote rename <old-name> <new-name>
+
+```
+
+Removing a remote repository
+
+```
+git remote remove <name>
+```
+
+Showing details of a remote repository
+
+```
+git remote show <name>
+```
 
 # Pull & Push
 
