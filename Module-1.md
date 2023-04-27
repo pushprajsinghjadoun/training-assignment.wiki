@@ -101,8 +101,15 @@ As you edit files, Git sees them as modified, because you've changed them since 
 # .gitignore
 
 
-The . gitignore file tells Git which files to ignore when committing your project to the GitHub repository. gitignore is located in the root directory of your repo
+The . gitignore file tells Git which files to ignore when committing your project to the GitHub repository. gitignore is located in the root directory of your repo.
 
+Here are some examples of patterns you can use in a `.gitignore` file:
+
+1. Ignore a specific file: `filename.txt`
+2. Ignore all files with a certain extension: `*.log`
+3. Ignore all files in a directory: `dirname/`
+4. Ignore all files in a directory and its subdirectories: `dirname/**`
+5. `!` is used to negate a pattern in a .gitignore file.
 
 # Diffing
 
