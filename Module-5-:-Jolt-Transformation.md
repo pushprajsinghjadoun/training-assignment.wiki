@@ -13,7 +13,9 @@ Jolt supports multiple output formats, such as JSON, CSV, and TSV.
 Overall, Jolt Transformation is a powerful and flexible tool for working with JSON data, and it can help you to quickly and easily transform your JSON data in a variety of ways.
 
 ## Useful for 
+
 1.Transforming JSON data from ElasticSearch, MongoDb, Cassandra, etc before sending it off to the world.
+
 2.Extracting data from a large JSON documents for your own consumption.
 
 
