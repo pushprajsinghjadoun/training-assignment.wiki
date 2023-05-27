@@ -980,3 +980,258 @@ Two things to be aware of :
 1. Jolt is not "stream" based, so if you have a very large Json document to transform you need to have enough memory to hold it.
 
 2. The transform process will create and discard a lot of objects, so the garbage collector will have work to do.
+
+
+
+# Important question and answer.
+
+### 1. Difference between default,modify-default-beta,modify-overwrite-beta operation.
+
+In default operation preserves the input JSON structure and values in the output JSON without any modifications, if the key does not present in input JSON which we specific inside default operation then this key and value is included in a output JSON. In default operation we are not able to use function in it.
+
+for example
+
+Input JSON
+```
+{
+  "name": "John",
+  "age": 30,
+  "address": {
+    "street": "123 Main St",
+    "city": "New York",
+    "country": "USA"
+  }
+}
+```
+
+Jolt Spec
+
+```
+[
+  {
+    "operation": "default",
+    "spec": {
+      "email": "john@gmail.com"
+    }
+  }
+]
+```
+
+
+Output
+
+```
+{
+  "name" : "John",
+  "age" : 30,
+  "address" : {
+    "street" : "123 Main St",
+    "city" : "New York",
+    "country" : "USA"
+  },
+  "email" : "john@gmail.com"
+}
+
+```
+
+
+In modify-default-beta
+
+It is work same as default operation, in addition we can use functions in it.Modify-Default-Beta operation selectively modifies specific parts of the input JSON while preserving the rest unchanged.
+
+Input 
+
+```
+{
+  "name": "John",
+  "lastname": "Smith",
+  "age": 30,
+  "address": {
+    "street": "123 Main St",
+    "city": "New York",
+    "country": "USA"
+  }
+}
+```
+
+
+Jolt Spec
+
+```
+[
+  {
+    "operation": "modify-default-beta",
+    "spec": {
+      "FullName": "=join(' ',@(1,name),@(1,lastname))"
+    }
+  }
+]
+
+```
+
+Output
+
+```
+{
+  "name" : "John",
+  "lastname" : "Smith",
+  "age" : 30,
+  "address" : {
+    "street" : "123 Main St",
+    "city" : "New York",
+    "country" : "USA"
+  },
+  "FullName" : "John Smith"
+}
+
+```
+
+
+In modify-overwrite-beta, It modify all the values of key which is specified in jolt specification.Modify-Overwrite-Beta operation replaces the entire input JSON structure with the modified elements defined in the Jolt specifications, discarding the rest.
+
+for example 
+
+Input JSON
+
+```
+[
+  {
+    "name": "John",
+    "lastname": "Smith",
+    "age": 30,
+    "address": {
+      "street": "123 Main St",
+      "city": "New York",
+      "country": "USA"
+    }
+  },
+  {
+    "name": "Jos",
+    "lastname": "Buttler",
+    "age": 30,
+    "FullName": "Jos",
+    "address": {
+      "street": "123 Main St",
+      "city": "New York",
+      "country": "USA"
+    }
+  }
+]
+```
+
+
+Jolt Spec
+
+```
+[
+  {
+    "operation": "modify-overwrite-beta",
+    "spec": {
+      "*": {
+        "FullName": "=join(' ',@(1,name),@(1,lastname))"
+      }
+    }
+  }
+]
+
+```
+
+Output
+
+```
+[ {
+  "name" : "John",
+  "lastname" : "Smith",
+  "age" : 30,
+  "address" : {
+    "street" : "123 Main St",
+    "city" : "New York",
+    "country" : "USA"
+  },
+  "FullName" : "John Smith"
+}, {
+  "name" : "Jos",
+  "lastname" : "Buttler",
+  "age" : 30,
+  "FullName" : "Jos Buttler",
+  "address" : {
+    "street" : "123 Main St",
+    "city" : "New York",
+    "country" : "USA"
+  }
+} ]
+
+```
+
+
+### 2. Difference between # and & in shift operation (How level order works in both wildcards).
+
+As per my observation, # and & both can we used to define order in a array, but & is 1 order behind the # for example if level order for & is 2 (&1) then level order for # is (#2). 
+
+for example 
+
+```
+{
+  "students": [
+    {
+      "name": "John Doe",
+      "age": 23,
+      "email": "john.doe@example.com"
+    },
+    {
+      "name": "Jane Smith",
+      "age": 25,
+      "email": "jane.smith@example.com"
+    }
+  ]
+}
+```
+
+Jolt Spec
+
+for &
+
+```
+[
+  {
+    "operation": "shift",
+    "spec": {
+      "students": {
+        "*": {
+          "name": "&2.[&1].&"
+        }
+      }
+    }
+  }
+]
+```
+
+for #
+
+```
+[
+  {
+    "operation": "shift",
+    "spec": {
+      "students": {
+        "*": {
+          "name": "&2.[#2].&"
+        }
+      }
+    }
+  }
+]
+```
+
+Output (same for both case)
+
+```
+{
+  "students" : [ {
+    "name" : "John Doe"
+  }, {
+    "name" : "Jane Smith"
+  } ]
+}
+
+```
