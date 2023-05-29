@@ -1235,3 +1235,256 @@ Output (same for both case)
 }
 
 ```
+
+### 3. How to remove the single quotes(') from Input JSON value.
+
+We can remove the single quotes from input JSON using regular expression.
+
+
+Input JSON
+
+```
+{
+  "text": "2023-05-24 12:11:06.185 google.com i-axcel: phone 'New Launch of software city' on USKANSAS changed from USNYC"
+}
+
+```
+
+JOLT spec
+
+```
+[
+  {
+    "operation": "shift",
+    "spec": {
+      "text": {
+        "*'*'*": {
+          "$(0,1)|$(0,2)|$(0,3)": "text"
+        }
+      }
+    }
+  },
+  {
+    "operation": "modify-overwrite-beta",
+    "spec": {
+      "text": "=join('',@(1,text))"
+    }
+  }
+]
+
+```
+
+Output JSON
+
+```
+{
+  "text" : "2023-05-24 12:11:06.185 google.com i-axcel: phone New Launch of software city on USKANSAS changed from USNYC"
+}
+
+```
+
+### 4. If else condition
+
+In if condition we specify some condition and if true then some operation performed which we define inside a if condition and false than else condition will be performed. for example
+
+Input JSON
+
+```
+{  
+    "client": {    
+        "name": "Sample client",    
+        "age": "32",    
+        "maritalStatus": "Single",    
+        "country": "Brazil"  
+    }
+}
+```
+
+JOLT SPEC
+
+```
+[
+  {
+    "operation": "shift",
+    "spec": {
+      "client": {
+        "name": "client.name",
+        "country": {
+          "Brazil": { // IF CONDITION
+            "#Brazilian": "client.citizenship" // IF TRUE THAN THIS CONDITION PERFORMED
+          },
+          "*": { // ELSE 
+            "#Foreigner": "client.citizenship" // THIS CONDITION PERFORMED
+          }
+        }
+      }
+    }
+  }
+]
+```
+
+OUTPUT
+
+```
+{
+  "client" : {
+    "name" : "Sample client",
+    "citizenship" : "Brazilian"
+  }
+}
+```
+
+### 5. How to escape special chars (. @ $ & \ [  ]).
+
+In order to escape Shiftr special chars, you have to use two backslashes.
+
+for example
+
+Input JSON
+
+```
+{
+  "comment": "pulled from http://json-ld.org/playground/ example recipe.  Also, Mojitos are good.",
+  "@context": {
+    "name": "http://rdf.data-vocabulary.org/#name"
+  }
+}
+```
+
+JOLT Spec
+
+```
+[
+  {
+    "operation": "shift",
+    "spec": {
+      "\\@context": {
+        "name": "&1.Name"
+      }
+    }
+  }
+]
+
+```
+
+
+Output
+
+```
+{
+  "@context" : {
+    "Name" : "http://rdf.data-vocabulary.org/#name"
+  }
+}
+```
+
+### 6. Insert a default value in a modify-overwrite-beta operation
+
+We can insert the default value in a modify-overwrite-beta operation with the help of a (_).
+
+For example-
+
+Input JSON
+
+```
+{
+  "happy": "true",
+  "meh": "meh",
+  "answer": 42,
+  "statistics": [
+    {
+      "id": "A",
+      "min": "2.0",
+      "max": "10.0",
+      "avg": "7.9"
+    },
+    {
+      "min": "6",
+      "max": "6",
+      "avg": "6"
+    },
+    {
+      "id": "C"
+    }
+  ]
+}
+```
+
+JOLT Spec
+
+```
+[
+  {
+    "operation": "modify-overwrite-beta",
+    "spec": {
+      // convert strings to a boolean, case-insensitive
+      "happy": "=toBoolean",
+      // meh might not be a boolean, so if it does not evaluate to a boolean
+      //  then default in a boolean of false
+      "meh": ["=toBoolean", false],
+      //
+      // convert the number to a String
+      "answer": "=toString",
+      //
+      //
+      // Here we want to do some type conversions, and specify
+      //  default values for missing data.
+      "statistics": {
+        "*": {
+          // Overwrite min, max, and avg by type converting them.
+          // If they don't exist, then fill in default values.
+          "min": ["=toInteger", 0],
+          "max": ["=toInteger", null],
+          "avg": ["=toDouble", null],
+          //
+          // In this example, min, max, and average "overwrite"
+          // is the right thing to do (why the operation is
+          //   "modify-overwrite-beta")
+          //
+          // Note that the 2nd item in the list does not have and "id"
+          //  field.
+          //
+          // Is this instane, we don't actually want to "overwrite" the "id" it exists
+          //  but we do want to apply a default if it does not.
+          // In the input, the 2nd item in the "statistics" array is missing its id.
+          //
+          // The solution is to apply a "node level" change of behavior from
+          //  "overwrite" to "define", so that we will only fill in the id if it is missing.
+          //
+          // To do this we prefix the ke, "id", with an underscore, "_".
+          "_id": "UNKNOWN"
+        }
+      }
+    }
+  }
+]
+
+```
+
+
+Output 
+
+```
+{
+  "happy" : true,
+  "meh" : false,
+  "answer" : "42",
+  "statistics" : [ {
+    "id" : "A",
+    "min" : 2,
+    "max" : 10,
+    "avg" : 7.9
+  }, {
+    "min" : 6,
+    "max" : 6,
+    "avg" : 6.0,
+    "id" : "UNKNOWN"
+  }, {
+    "id" : "C",
+    "min" : 0,
+    "max" : null,
+    "avg" : null
+  } ]
+}
+
+```
