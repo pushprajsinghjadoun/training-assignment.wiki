@@ -78,7 +78,6 @@ Inheritance represents the IS-A relationship which is also known as a parent-chi
 * Types of Inheritance
 
 ![](https://static.javatpoint.com/images/core/typesofinheritance.jpg)
-![](https://static.javatpoint.com/images/core/multiple.jpg)
 
 
 ## Polymorphism:
@@ -105,7 +104,7 @@ It is also known as Dynamic Method Dispatch. It is a process in which a function
 
 **Virtual functions:** It allows an object of a derived class to behave as if it were an object of the base class. The derived class can override the virtual function of the base class to provide its own implementation. The function call is resolved at runtime, depending on the actual type of the object.
 
-![](https://media.geeksforgeeks.org/wp-content/uploads/20230127192347/Types-of-poymorphism.png)
+
 
 
 * **Advantages of Polymorphism in Java:**
